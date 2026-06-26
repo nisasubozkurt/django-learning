@@ -19,8 +19,8 @@ def index(request):
         list_items += f"<li><a href=\"{redirect_path}\">{category}</a></li>"
     
     html = f"<ul>{list_items}</ul>"
-    return HttpResponse(html)
-
+    #return HttpResponse(html)
+    return render(request, 'myapp/index.html')
 
 def getProductsByCategoryId(request,category_id):
     category_list = list(data.keys())
@@ -42,6 +42,11 @@ def getProductsByCategoryId(request, category_Id):
 def getProductsByCategory(request, category):
     try:
         category_text = data[category]
-        return HttpResponse(f"<h1>{category_text}</h1>")
+        return render(request, 'myapp/products.html',{
+            "category": category,
+            "category_text": category_text
+        })
     except:
         return HttpResponseNotFound(f"<h1>yanlış kategori seçimi</h1>")
+    
+    

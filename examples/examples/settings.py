@@ -37,8 +37,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    #'myapp.apps.MyappConfig',
-    'myapp'
+    'rest_framework',
+    'rest_framework.authtoken',
+    'django_filters',
+    'drf_spectacular',
+    'API',
 ]
 
 MIDDLEWARE = [
@@ -56,7 +59,9 @@ ROOT_URLCONF = 'examples.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [
+            BASE_DIR / "templates"
+        ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -117,3 +122,44 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# ==========================================
+# REST FRAMEWORK & SWAGGER AYARLARI (Örnek)
+# ==========================================
+
+REST_FRAMEWORK = {
+    # 1. AUTHENTICATION (KİMLİK DOĞRULAMA ÖRNEĞİ):
+    # API isteklerinde kullanıcının kim olduğunu saptamak için bu sınıfları kullanırız.
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.BasicAuthentication',      # Kullanıcı adı ve şifre ile temel doğrulama
+        'rest_framework.authentication.SessionAuthentication',    # Tarayıcı oturumu üzerinden doğrulama
+        'rest_framework.authentication.TokenAuthentication',      # API Token/Key ile doğrulama (Postman vs. için)
+    ],
+    # 2. PERMISSIONS (YETKİLENDİRME ÖRNEĞİ):
+    # Kimliği doğrulanan kullanıcıların ne yapmaya hakkı olduğunu belirleriz.
+    # IsAuthenticatedOrReadOnly -> Giriş yapmayanlar sadece okuyabilir (GET), yapanlar yazabilir (POST, PUT, DELETE).
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    ],
+    # 3. EXCEPTION HANDLER (HATA YÖNETİMİ ÖRNEĞİ):
+    # API genelinde fırlatılan tüm hataları (örneğin validation hatası, 404, vs.) yakalayıp 
+    # kendi tasarladığımız ortak bir JSON formatına dönüştürecek sınıfı tanımlıyoruz.
+    'EXCEPTION_HANDLER': 'API.exceptions.custom_exception_handler',
+
+    # 4. API DOCUMENTATION SCHEMA (DOKÜMANTASYON ŞEMASI):
+    # drf-spectacular kullanarak OpenAPI 3.0 şeması üreteceğimizi belirtiyoruz.
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+# Swagger/ReDoc dokümantasyonu için başlık, açıklama ve versiyon bilgileri
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Kütüphane Yönetim Sistemi API Portalı',
+    'DESCRIPTION': (
+        'Bu API; kütüphane sistemi üzerindeki kitapları ve kategorileri yönetmek için oluşturulmuş '
+        'örnek bir Django REST Framework uygulamasıdır. Serializer doğrulamaları, filtreleme, '
+        'sayfalama, token tabanlı kimlik doğrulama ve özel hata yönetimi içermektedir.'
+    ),
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+}
+
